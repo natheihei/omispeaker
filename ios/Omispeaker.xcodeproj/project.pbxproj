@@ -8,17 +8,54 @@
 
 /* Begin PBXBuildFile section */
 		0A0000000000000000000010 /* OmispeakerCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000020 /* OmispeakerCore */; };
+		0A000000000000000000005B /* OmispeakerWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0A0000000000000000000052 /* OmispeakerWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0A000000000000000000005D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0A0000000000000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A0000000000000000000053;
+			remoteInfo = OmispeakerWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		0A000000000000000000005A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				0A000000000000000000005B /* OmispeakerWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		0A0000000000000000000001 /* Omispeaker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Omispeaker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A000000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		0A0000000000000000000052 /* OmispeakerWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OmispeakerWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		0A000000000000000000005E /* Widgets-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widgets-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		0A0000000000000000000002 /* Omispeaker */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Omispeaker;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000050 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000051 /* OmispeakerWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OmispeakerWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,6 +69,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0A0000000000000000000055 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -39,6 +83,8 @@
 			isa = PBXGroup;
 			children = (
 				0A0000000000000000000002 /* Omispeaker */,
+				0A0000000000000000000050 /* Shared */,
+				0A0000000000000000000051 /* OmispeakerWidgets */,
 				0A000000000000000000000B /* Config */,
 				0A0000000000000000000005 /* Products */,
 			);
@@ -48,6 +94,7 @@
 			isa = PBXGroup;
 			children = (
 				0A0000000000000000000001 /* Omispeaker.app */,
+				0A0000000000000000000052 /* OmispeakerWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -56,6 +103,7 @@
 			isa = PBXGroup;
 			children = (
 				0A000000000000000000000C /* Info.plist */,
+				0A000000000000000000005E /* Widgets-Info.plist */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -70,13 +118,16 @@
 				0A0000000000000000000007 /* Sources */,
 				0A0000000000000000000003 /* Frameworks */,
 				0A0000000000000000000008 /* Resources */,
+				0A000000000000000000005A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				0A000000000000000000005C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				0A0000000000000000000002 /* Omispeaker */,
+				0A0000000000000000000050 /* Shared */,
 			);
 			name = Omispeaker;
 			packageProductDependencies = (
@@ -85,6 +136,27 @@
 			productName = Omispeaker;
 			productReference = 0A0000000000000000000001 /* Omispeaker.app */;
 			productType = "com.apple.product-type.application";
+		};
+		0A0000000000000000000053 /* OmispeakerWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A0000000000000000000057 /* Build configuration list for PBXNativeTarget "OmispeakerWidgets" */;
+			buildPhases = (
+				0A0000000000000000000054 /* Sources */,
+				0A0000000000000000000055 /* Frameworks */,
+				0A0000000000000000000056 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0A0000000000000000000051 /* OmispeakerWidgets */,
+				0A0000000000000000000050 /* Shared */,
+			);
+			name = OmispeakerWidgets;
+			productName = OmispeakerWidgets;
+			productReference = 0A0000000000000000000052 /* OmispeakerWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -97,6 +169,9 @@
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					0A0000000000000000000006 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					0A0000000000000000000053 = {
 						CreatedOnToolsVersion = 27.2;
 					};
 				};
@@ -119,12 +194,20 @@
 			projectRoot = "";
 			targets = (
 				0A0000000000000000000006 /* Omispeaker */,
+				0A0000000000000000000053 /* OmispeakerWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		0A0000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0A0000000000000000000056 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -141,7 +224,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0A0000000000000000000054 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0A000000000000000000005C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0A0000000000000000000053 /* OmispeakerWidgets */;
+			targetProxy = 0A000000000000000000005D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0A0000000000000000000031 /* Debug */ = {
@@ -157,6 +255,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Omispeaker;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -188,6 +287,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Omispeaker;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -252,6 +352,58 @@
 			};
 			name = Release;
 		};
+		0A0000000000000000000058 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3X53S423SA;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Omispeaker;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = run.yueyao.omispeaker.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		0A0000000000000000000059 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3X53S423SA;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Omispeaker;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = run.yueyao.omispeaker.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -269,6 +421,15 @@
 			buildConfigurations = (
 				0A0000000000000000000041 /* Debug */,
 				0A0000000000000000000042 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0A0000000000000000000057 /* Build configuration list for PBXNativeTarget "OmispeakerWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A0000000000000000000058 /* Debug */,
+				0A0000000000000000000059 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

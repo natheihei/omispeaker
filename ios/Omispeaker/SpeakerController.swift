@@ -44,6 +44,7 @@ final class SpeakerController {
     @ObservationIgnored private let buffer: JitterBuffer
     @ObservationIgnored private var player: PlaybackEngine
     @ObservationIgnored private let power = PowerMonitor()
+    @ObservationIgnored private let liveActivity = LiveActivityManager()
     @ObservationIgnored private var receiver: RTPReceiver?
     @ObservationIgnored private var unplugTask: Task<Void, Never>?
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
@@ -269,5 +270,11 @@ final class SpeakerController {
         outputSampleRate = isRunning ? session.sampleRate : 0
         let addresses = NetworkInfo.addresses()
         if addresses != phoneAddresses { phoneAddresses = addresses }
+
+        // The Live Activity exists only while the speaker runs; it only sends
+        // an update when this state actually changes.
+        liveActivity.show(isRunning
+            ? SpeakerStatus.of(self).activityState(address: phoneAddresses.first?.ip)
+            : nil)
     }
 }

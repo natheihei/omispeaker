@@ -1,9 +1,21 @@
 import SwiftUI
+import UIKit
 
 extension Color {
     /// The app icon's colours. Light mode is an ink face on yellow; dark mode swaps them.
     static let omiYellow = Color(red: 1, green: 210 / 255, blue: 63 / 255)
     static let omiInk = Color(red: 20 / 255, green: 22 / 255, blue: 28 / 255)
+
+    /// Page colour that follows light/dark mode by itself, for places without a
+    /// colour-scheme environment to read (Live Activity backgrounds).
+    static let omiPaper = Color(UIColor { $0.userInterfaceStyle == .dark ? .omiInk : .omiYellow })
+    /// Foreground counterpart of `omiPaper`.
+    static let omiForeground = Color(UIColor { $0.userInterfaceStyle == .dark ? .omiYellow : .omiInk })
+}
+
+private extension UIColor {
+    static let omiYellow = UIColor(red: 1, green: 210 / 255, blue: 63 / 255, alpha: 1)
+    static let omiInk = UIColor(red: 20 / 255, green: 22 / 255, blue: 28 / 255, alpha: 1)
 }
 
 /// App colours for the current light/dark mode, taken from the icon.
