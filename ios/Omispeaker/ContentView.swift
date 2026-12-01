@@ -1,154 +1,173 @@
-import OmispeakerCore
 import SwiftUI
+import UIKit
 
+/// Main screen: the face is the on/off switch, with the status under it and
+/// the phone's address at the bottom. Details live in Settings.
 struct ContentView: View {
     let controller: SpeakerController
 
-    var body: some View {
-        if controller.isRunning || controller.isPluggedIn {
-            StatusView(controller: controller)
-        } else {
-            PlugInView()
-        }
-    }
-}
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var selectedAddress: String?
+    @State private var copiedAddress: String?
 
-private struct PlugInView: View {
-    var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "powerplug")
-                .font(.system(size: 64))
-                .foregroundStyle(.secondary)
-            Text("Plug in to start")
-                .font(.title2.bold())
-            Text("Omispeaker plays audio from your computer only while this iPhone is charging.")
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-        }
-        .padding(32)
-    }
-}
-
-private struct StatusView: View {
-    let controller: SpeakerController
+    private var paper: Color { colorScheme == .dark ? .omiInk : .omiYellow }
+    private var ink: Color { colorScheme == .dark ? .omiYellow : .omiInk }
 
     var body: some View {
+        let status = SpeakerStatus.of(controller)
+
         NavigationStack {
-            List {
-                Section {
-                    HStack(spacing: 12) {
-                        Image(systemName: state.icon)
-                            .font(.title)
-                            .foregroundStyle(state.color)
-                            .frame(width: 36)
-                        VStack(alignment: .leading) {
-                            Text(state.title).font(.headline)
-                            if !state.detail.isEmpty {
-                                Text(state.detail).font(.subheadline).foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .padding(.vertical, 4)
+            VStack(spacing: 0) {
+                Spacer(minLength: 16)
 
-                    if controller.interruption == .endedWithoutResume {
+                Toggle(isOn: enabled) {
+                    FaceView(mood: status.mood, face: ink, eyes: paper)
+                        .frame(maxWidth: 240)
+                }
+                .toggleStyle(FaceToggleStyle())
+                .sensoryFeedback(.impact(weight: .medium), trigger: controller.isEnabled)
+
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) {
+                        if let icon = status.icon {
+                            Image(systemName: icon)
+                        }
+                        status.title
+                    }
+                    .font(.title2.weight(.semibold))
+                    .monospacedDigit()
+
+                    Text(status.detail)
+                        .font(.subheadline)
+                        .foregroundStyle(ink.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if status.showsResume {
                         Button("Resume") { controller.resume() }
-                    }
-                    if let deadline = controller.unplugDeadline, deadline > .now {
-                        Label {
-                            Text("On battery — stopping in \(Text(timerInterval: Date.now...deadline, countsDown: true))")
-                        } icon: {
-                            Image(systemName: "battery.50percent")
-                        }
-                        .foregroundStyle(.orange)
+                            .buttonStyle(.borderedProminent)
+                            .foregroundStyle(paper)
+                            .padding(.top, 4)
                     }
                 }
+                .padding(.top, 24)
+                .padding(.horizontal, 32)
 
-                Section("This iPhone") {
-                    row("Address", controller.phoneAddress ?? "Not on Wi-Fi")
-                    row("UDP port", String(controller.port))
-                }
+                Spacer(minLength: 24)
 
-                Section("Stream") {
-                    let s = controller.stats
-                    row("Sender", controller.receiverStatus.sender ?? "–")
-                    row("Last packet", lastPacket)
-                    row("Buffer", "\(ms(s.bufferedFrames)) (target \(ms(s.targetFrames)))")
-                    row("Network jitter", s.jitterFrames > 0 ? ms(s.jitterFrames) : "–")
-                    row("Clock correction", String(format: "%+.0f ppm", s.rateAdjustment * 1e6))
-                    row("Output", outputDescription)
-                    row("Payload type", s.lastPayloadType.map(String.init) ?? "–")
-                    row("Largest packet", s.maxPayloadBytes > 0 ? "\(s.maxPayloadBytes) bytes" : "–")
-                }
-
-                Section("Counters") {
-                    let s = controller.stats
-                    row("Packets", "\(s.packetsReceived)")
-                    row("Late packets", "\(s.packetsLate)")
-                    row("Lost audio", ms(s.framesConcealed))
-                    row("Underruns", "\(s.underruns)")
-                    row("Delay skips", "\(s.skips)")
-                    row("Stream starts", "\(s.streamStarts)")
-                    row("Malformed", "\(s.packetsMalformed)")
-                }
-
-                Section {
-                    Stepper(value: minimumDelay, in: 10...200, step: 10) {
-                        row("Minimum buffer", "\(Int(controller.minimumDelayMs)) ms")
+                address
+                    .padding(.bottom, 24)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(ink)
+            .background(paper.ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        SettingsView(controller: controller)
+                    } label: {
+                        Image(systemName: "gearshape")
                     }
-                } header: {
-                    Text("Settings")
-                } footer: {
-                    Text("The buffer grows above this when the network is uneven. Raise it if you hear dropouts; lower it for less delay.")
+                    .accessibilityLabel("Settings")
                 }
             }
-            .monospacedDigit()
-            .navigationTitle("Omispeaker")
+            .toolbarBackground(.hidden, for: .navigationBar)
+        }
+        .tint(ink)
+    }
+
+    private var enabled: Binding<Bool> {
+        Binding(get: { controller.isEnabled }, set: { controller.setEnabled($0) })
+    }
+
+    /// One page per address; swipe sideways when the phone has more than one
+    /// (Wi-Fi, Personal Hotspot, Ethernet, VPN).
+    @ViewBuilder
+    private var address: some View {
+        let addresses = controller.phoneAddresses
+        if addresses.isEmpty {
+            addressCard(ip: "No network address", caption: "Connect to Wi-Fi")
+        } else {
+            VStack(spacing: 10) {
+                TabView(selection: $selectedAddress) {
+                    ForEach(addresses) { address in
+                        Button {
+                            UIPasteboard.general.string = address.ip
+                            copiedAddress = address.id
+                            Task {
+                                try? await Task.sleep(for: .seconds(1.5))
+                                if copiedAddress == address.id { copiedAddress = nil }
+                            }
+                        } label: {
+                            addressCard(ip: address.ip,
+                                        caption: copiedAddress == address.id ? "Copied" : "\(address.kind.label) · Tap to copy")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(address.kind.label) address")
+                        .accessibilityValue(address.ip)
+                        .accessibilityHint("Copies the address")
+                        .tag(Optional(address.id))
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .frame(height: 72)
+
+                if addresses.count > 1 {
+                    HStack(spacing: 7) {
+                        ForEach(addresses) { address in
+                            Circle()
+                                .fill(ink.opacity(address.id == (selectedAddress ?? addresses[0].id) ? 0.9 : 0.25))
+                                .frame(width: 7, height: 7)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
+            .onAppear { keepSelection(in: addresses) }
+            .onChange(of: addresses) { keepSelection(in: addresses) }
         }
     }
 
-    private var minimumDelay: Binding<Double> {
-        Binding(get: { controller.minimumDelayMs }, set: { controller.setMinimumDelay(ms: $0) })
+    /// Stays on the same address when the list changes; falls back to the first.
+    private func keepSelection(in addresses: [NetworkInfo.Address]) {
+        if selectedAddress == nil || !addresses.contains(where: { $0.id == selectedAddress }) {
+            selectedAddress = addresses.first?.id
+        }
     }
 
-    private func ms(_ frames: Int) -> String {
-        String(format: "%.0f ms", Double(frames) / 48)
+    private func addressCard(ip: String, caption: String) -> some View {
+        VStack(spacing: 4) {
+            Text(ip)
+                .font(.system(.title3, design: .monospaced).weight(.medium))
+            Text(caption)
+                .font(.caption)
+                .foregroundStyle(ink.opacity(0.7))
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(ink.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
     }
+}
 
-    private var outputDescription: String {
-        guard controller.outputSampleRate > 0 else { return "–" }
-        return String(format: "%.1f kHz · %.0f ms latency", controller.outputSampleRate / 1000, controller.outputLatencyMs)
+/// Makes the face itself the switch.
+private struct FaceToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            configuration.label
+        }
+        .buttonStyle(PressStyle())
+        .accessibilityLabel("Speaker")
+        .accessibilityValue(configuration.isOn ? "On" : "Off")
+        .accessibilityAddTraits(.isToggle)
     }
+}
 
-    private var lastPacket: String {
-        guard let seconds = controller.secondsSinceLastPacket else { return "Never" }
-        return seconds < 1 ? "Now" : String(format: "%.0f s ago", seconds)
-    }
-
-    private var state: (icon: String, color: Color, title: String, detail: String) {
-        if let error = controller.startError {
-            return ("exclamationmark.triangle.fill", .red, "Can't start audio", error)
-        }
-        switch controller.interruption {
-        case .active:
-            return ("phone.fill", .orange, "Interrupted", "A call, alarm or another app is using audio. Playback resumes when it ends.")
-        case .endedWithoutResume:
-            return ("pause.circle.fill", .orange, "Paused", "Another app took over the audio.")
-        case .none:
-            break
-        }
-        if let problem = controller.receiverStatus.problem {
-            return ("wifi.exclamationmark", .orange, "Not receiving", problem)
-        }
-        if controller.stats.isPlaying {
-            return ("speaker.wave.2.fill", .green, "Playing", "Audio from \(controller.receiverStatus.sender ?? "your computer")")
-        }
-        if controller.isRunning {
-            return ("hourglass", .secondary, "Waiting for audio", "Select \u{201C}Omispeaker\u{201D} as the output on your computer.")
-        }
-        return ("pause.circle", .secondary, "Stopped", "")
-    }
-
-    private func row(_ label: String, _ value: String) -> some View {
-        LabeledContent(label, value: value)
+private struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.spring(duration: 0.2), value: configuration.isPressed)
     }
 }

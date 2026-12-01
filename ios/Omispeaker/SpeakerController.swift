@@ -3,9 +3,10 @@ import Darwin
 import Observation
 import OmispeakerCore
 
-/// Owns the receive → buffer → playback pipeline. Runs it while the phone is on
-/// a charger (and for a grace period after unplugging), and keeps it going
-/// through interruptions, output changes and audio-service resets.
+/// Owns the receive → buffer → playback pipeline. Runs it while the user has it
+/// switched on and the phone is on a charger (plus a grace period after
+/// unplugging), and keeps it going through interruptions, output changes and
+/// audio-service resets.
 @MainActor
 @Observable
 final class SpeakerController {
@@ -19,7 +20,10 @@ final class SpeakerController {
 
     static let unplugGrace: TimeInterval = 120
     private static let minimumDelayKey = "minimumDelayMs"
+    private static let enabledKey = "enabled"
 
+    /// The user's on/off switch. Off means nothing runs, even on a charger.
+    private(set) var isEnabled: Bool
     private(set) var isPluggedIn = false
     private(set) var isRunning = false
     private(set) var interruption = Interruption.none
@@ -31,7 +35,8 @@ final class SpeakerController {
     private(set) var secondsSinceLastPacket: Double?
     private(set) var outputLatencyMs: Double = 0
     private(set) var outputSampleRate: Double = 0
-    private(set) var phoneAddress: String?
+    /// Every address the computer can send to (Wi-Fi first).
+    private(set) var phoneAddresses: [NetworkInfo.Address] = []
     private(set) var minimumDelayMs: Double
 
     let port = StreamDefaults.port
@@ -46,6 +51,7 @@ final class SpeakerController {
     @ObservationIgnored private var engineObserver: NSObjectProtocol?
 
     init() {
+        isEnabled = UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true
         let stored = UserDefaults.standard.double(forKey: Self.minimumDelayKey)
         let minimumDelay = stored > 0 ? stored : 30
         let buffer = JitterBuffer()
@@ -63,6 +69,19 @@ final class SpeakerController {
 
     // MARK: - User actions
 
+    /// Switches the speaker on or off. On still waits for a charger.
+    func setEnabled(_ enabled: Bool) {
+        isEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.enabledKey)
+        if enabled {
+            if isPluggedIn { start() }
+        } else {
+            cancelUnplugGrace()
+            stop()
+            startError = nil
+        }
+    }
+
     func setMinimumDelay(ms: Double) {
         minimumDelayMs = ms
         UserDefaults.standard.set(ms, forKey: Self.minimumDelayKey)
@@ -79,10 +98,8 @@ final class SpeakerController {
     private func powerChanged(_ plugged: Bool) {
         isPluggedIn = plugged
         if plugged {
-            unplugTask?.cancel()
-            unplugTask = nil
-            unplugDeadline = nil
-            start()
+            cancelUnplugGrace()
+            if isEnabled { start() }
         } else if isRunning, unplugTask == nil {
             unplugDeadline = Date().addingTimeInterval(Self.unplugGrace)
             unplugTask = Task { [weak self] in
@@ -91,6 +108,12 @@ final class SpeakerController {
                 self?.unplugGraceEnded()
             }
         }
+    }
+
+    private func cancelUnplugGrace() {
+        unplugTask?.cancel()
+        unplugTask = nil
+        unplugDeadline = nil
     }
 
     private func unplugGraceEnded() {
@@ -244,6 +267,7 @@ final class SpeakerController {
         let session = AVAudioSession.sharedInstance()
         outputLatencyMs = isRunning ? AudioSession.outputLatency * 1000 : 0
         outputSampleRate = isRunning ? session.sampleRate : 0
-        phoneAddress = NetworkInfo.wifiIPv4()
+        let addresses = NetworkInfo.addresses()
+        if addresses != phoneAddresses { phoneAddresses = addresses }
     }
 }
