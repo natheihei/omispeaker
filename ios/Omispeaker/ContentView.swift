@@ -10,8 +10,8 @@ struct ContentView: View {
     @State private var selectedAddress: String?
     @State private var copiedAddress: String?
 
-    private var paper: Color { colorScheme == .dark ? .omiInk : .omiYellow }
-    private var ink: Color { colorScheme == .dark ? .omiYellow : .omiInk }
+    private var paper: Color { Theme(colorScheme).paper }
+    private var ink: Color { Theme(colorScheme).ink }
 
     var body: some View {
         let status = SpeakerStatus.of(controller)

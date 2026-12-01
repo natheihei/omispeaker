@@ -1,11 +1,5 @@
 import SwiftUI
 
-extension Color {
-    /// The app icon's colours. Light mode is an ink face on yellow; dark mode swaps them.
-    static let omiYellow = Color(red: 1, green: 210 / 255, blue: 63 / 255)
-    static let omiInk = Color(red: 20 / 255, green: 22 / 255, blue: 28 / 255)
-}
-
 /// The app icon's face: a screen with eyes, and the docked phone as its mouth.
 /// Uses the same 100-unit geometry as tools/make-app-icon.swift.
 struct FaceView: View {
