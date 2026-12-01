@@ -25,6 +25,7 @@ Create `~/.config/pipewire/pipewire.conf.d/omispeaker.conf`. Required settings:
 | `audio.rate` | `48000` | |
 | `audio.channels` | `2` | |
 | `audio.position` | `[ FL FR ]` | |
+| `stream.props.media.class` | `"Audio/Sink"` | Makes it an output device. Without it the node is a capture stream (`Stream/Input/Audio`), not listed under Sinks. |
 | `stream.props.node.name` | `"omispeaker"` | Stable name for `wpctl` / scripts. |
 | `stream.props.node.description` | `"Omispeaker (iPhone)"` | Name shown in the sound menu. |
 
@@ -45,6 +46,7 @@ context.modules = [
       audio.channels   = 2
       audio.position   = [ FL FR ]
       stream.props = {
+        media.class      = "Audio/Sink"
         node.name        = "omispeaker"
         node.description = "Omispeaker (iPhone)"
       }
@@ -59,7 +61,7 @@ Apply it:
 systemctl --user restart pipewire pipewire-pulse wireplumber
 ```
 
-Check the device exists:
+Check the device exists. It must be listed under **Sinks**, not Streams:
 
 ```bash
 wpctl status | grep -i omispeaker
@@ -106,6 +108,8 @@ After (b), play again. Do packets resume with no restart of PipeWire?
 
 ## Troubleshooting
 
+- **Not in the sound menu / not under Sinks, and the log says "no target node
+  available":** `media.class = "Audio/Sink"` is missing from `stream.props`.
 - **No packets in tcpdump:** check the device is selected as output, and that
   the config file is in `pipewire.conf.d/` (not `pipewire-pulse.conf.d/`).
   `journalctl --user -u pipewire -b` shows config parse errors.
