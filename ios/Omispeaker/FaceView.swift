@@ -20,19 +20,24 @@ struct FaceView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let bars: [(x: CGFloat, height: CGFloat)] = [(38.5, 3), (43, 7), (47.5, 10), (52, 6), (56.5, 9), (61, 4)]
+    /// The face's extent in icon units: screen x 14–86, y 18–72; phone (with its
+    /// stroke) down to y 81.5. Two units of margin keep the round corners whole.
+    private static let crop = CGRect(x: 12, y: 16, width: 76, height: 67.5)
+
+    private static let bars:[(x: CGFloat, height: CGFloat)] = [(38.5, 3), (43, 7), (47.5, 10), (52, 6), (56.5, 9), (61, 4)]
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30, paused: mood != .playing || reduceMotion)) { timeline in
             Canvas { context, size in
-                // Crop the icon's 100x100 tile to the face (x 12–88), centred vertically.
-                let scale = size.width / 76
+                // Crop the icon's 100x100 tile tightly to the face, so the view's
+                // frame matches what's drawn and it centres honestly in layouts.
+                let scale = size.width / Self.crop.width
                 context.scaleBy(x: scale, y: scale)
-                context.translateBy(x: -12, y: -11)
+                context.translateBy(x: -Self.crop.minX, y: -Self.crop.minY)
                 draw(in: context, time: timeline.date.timeIntervalSinceReferenceDate)
             }
         }
-        .aspectRatio(1, contentMode: .fit)
+        .aspectRatio(Self.crop.width / Self.crop.height, contentMode: .fit)
         .opacity(mood == .off ? 0.4 : 1)
         .animation(.easeInOut(duration: 0.25), value: mood)
         .accessibilityHidden(true)
