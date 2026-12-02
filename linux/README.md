@@ -77,34 +77,12 @@ pw-play --target omispeaker /usr/share/sounds/freedesktop/stereo/complete.oga
 
 The app must be open on the phone and the phone plugged into a charger.
 
-## 4. Checks to report back
+## 4. Check it
 
-These confirm details the iOS app currently assumes. Run them once and note
-the results (they go into `docs/protocol.md`).
-
-**a. Packets go to the phone, and their format**
-
-```bash
-sudo tcpdump -n -i any -T rtp udp port 46000 -c 20
-```
-
-While something plays, note:
-- the destination IP and port (should be the phone, 46000)
-- `pt` (payload type) — expected 127
-- the UDP payload length — expected about 1200–1280 bytes; it must be a
-  multiple of 4 after the 12-byte RTP header
-
-**b. What happens when nothing plays**
-
-Start the `tcpdump` above without `-c 20`, play a sound, let it finish, and
-watch for 30 seconds. Does PipeWire
-
-- stop sending (packets stop a few seconds after the sound ends), or
-- keep sending silence (packets continue)?
-
-**c. Does it resume cleanly**
-
-After (b), play again. Do packets resume with no restart of PipeWire?
+The app assumes a few details of PipeWire's output (payload type, packet size,
+what happens when nothing plays). The checks and their results are in
+[`docs/logs/pipewire-checks.md`](docs/logs/pipewire-checks.md); run them once
+after setting this up.
 
 ## Troubleshooting
 

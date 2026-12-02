@@ -23,7 +23,7 @@ enum FaceGeometry {
 
 /// The app icon's face: a screen with eyes, and the docked phone as its mouth.
 /// Built from shapes (not Canvas) so it also renders in the Live Activity.
-/// Geometry is the icon's 100-unit space, as in tools/make-app-icon.swift.
+/// Geometry is the icon's 100-unit space, as in ios/tools/make-app-icon.swift.
 struct FaceGlyph: View {
     var mood: FaceMood
     /// Colour of the screen (the face).

@@ -3,8 +3,8 @@
 // the docked iPhone as its mouth showing level bars) as 1024x1024 PNGs for the
 // light, dark and tinted home-screen appearances.
 //
-//     swift tools/make-app-icon.swift [output-dir]
-//     (default: ios/Omispeaker/Assets.xcassets/AppIcon.appiconset)
+//     swift tools/make-app-icon.swift [output-dir]      (run from ios/)
+//     (default: Omispeaker/Assets.xcassets/AppIcon.appiconset)
 //
 // Geometry is in a 100x100 space with y pointing down, matching the SVG studies.
 // iOS applies the rounded mask itself, so the tile is drawn as a full square.
@@ -87,7 +87,7 @@ func draw(_ p: Palette, in ctx: CGContext) {
 let size = 1024
 let outDir = URL(fileURLWithPath: CommandLine.arguments.count > 1
     ? CommandLine.arguments[1]
-    : "ios/Omispeaker/Assets.xcassets/AppIcon.appiconset")
+    : "Omispeaker/Assets.xcassets/AppIcon.appiconset")
 
 for (file, palette) in variants {
     // No alpha channel: App Store icons must be opaque.

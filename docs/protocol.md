@@ -29,7 +29,7 @@ Desktop apps ─► PipeWire sink "Omispeaker" (module-rtp-sink)
 | Channels | 2 (FL, FR) |
 | Bytes per frame | 4 |
 | RTP clock | 48 000 Hz (timestamp advances by frames per packet) |
-| Payload type | Dynamic, value not fixed (PipeWire's default to be confirmed, expected 127). The receiver does **not** check it. |
+| Payload type | Dynamic, value not fixed (PipeWire's default to be confirmed, expected 127; see the PipeWire checks log). The receiver does **not** check it. |
 
 The format is fixed by agreement. The sender config sets it explicitly
 (`audio.format = "S16BE"`, `audio.rate = 48000`, `audio.channels = 2`) and the
@@ -60,28 +60,15 @@ sequence numbers / timestamps.
 | Packets resume on the same timeline after a pause | Start from the new packet (the paused time is not played as silence), fade in. |
 
 Whether PipeWire stops sending when nothing plays, or keeps sending silence,
-is not confirmed yet (see `linux/README.md`). The receiver handles both:
+is not confirmed yet (see
+[`linux/docs/logs/pipewire-checks.md`](../linux/docs/logs/pipewire-checks.md)). The receiver handles both:
 silence packets are played like any other audio.
 
-## Receiver timing (iOS app)
+## Receiver timing
 
-- **Jitter buffer target:** adaptive. Starts at 60 ms; once packets flow it is
-  the peak packet lateness seen over the last 30 s, plus the output's chunk
-  size, the fade length and 5 ms. Limited to a minimum (30 ms by default,
-  adjustable in the app) and 300 ms. After an underrun the target rises by
-  20 ms for 30 s. A gap of more than 0.5 s between packets counts as the
-  sender pausing, not network trouble, and cancels that penalty.
-- **Clock drift:** the desktop's and the phone's clocks run at slightly
-  different rates. The app resamples by at most ±0.2 % (a 32-tap windowed-sinc
-  resampler) to steer the average buffer level towards the target. Typical
-  drift is tens of ppm; the correction is shown on the status screen.
-- **Excess delay:** if the buffer holds more than 100 ms above the target
-  (e.g. after a burst), the excess is dropped at once, with fades.
-- **Silence and fades:** when no data is available the app outputs exact
-  zeros, never stale samples. 5 ms fades are applied only where the app itself
-  cuts the audio: stream start, a missing packet, running dry, dropping excess
-  delay. Audio that arrives normally is otherwise untouched (apart from the
-  drift resampling).
+How the app sizes its buffer, corrects clock drift and fades is the app's own
+business, not part of this contract; see
+[`ios/docs/architecture/audio-pipeline.md`](../ios/docs/architecture/audio-pipeline.md).
 
 ## Latency and A/V sync
 
