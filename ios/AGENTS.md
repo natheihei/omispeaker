@@ -44,7 +44,10 @@ No simulator runtime is assumed; verify UI on the device with screenshots.
 
 - Swift 6 language mode with strict concurrency; iOS 17 minimum.
 - Never put a Team ID or personal bundle ID in `project.pbxproj`; signing
-  comes from `Config/Signing.xcconfig` and the local override.
+  comes from `Config/Signing.xcconfig` and the local override. With
+  `core.hooksPath = .githooks`, `.githooks/post-checkout` copies the local
+  override into new worktrees from the main checkout; if a worktree builds
+  as `com.example`, copy it by hand.
 - The Xcode project uses folder-synchronised groups: a new `.swift` file in
   `Omispeaker/`, `OmispeakerWidgets/` or `Shared/` is picked up without
   editing `project.pbxproj`. New targets or folders do need pbxproj edits.

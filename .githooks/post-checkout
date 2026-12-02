@@ -1,0 +1,19 @@
+#!/bin/sh
+# Git runs this after a checkout, including when `git worktree add` creates a
+# new worktree. It copies gitignored local files that a build needs from the
+# main checkout, so every worktree builds and signs like the main one.
+#
+# Enable once per clone:  git config core.hooksPath .githooks
+
+files="ios/Config/Signing.local.xcconfig"
+
+main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+here=$(pwd -P)
+[ -n "$main" ] && [ "$(cd "$main" && pwd -P)" != "$here" ] || exit 0
+
+for f in $files; do
+    if [ ! -f "$f" ] && [ -f "$main/$f" ]; then
+        cp "$main/$f" "$f" && echo "post-checkout: copied $f from the main checkout"
+    fi
+done
+exit 0
