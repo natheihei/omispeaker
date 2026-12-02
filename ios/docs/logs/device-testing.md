@@ -9,6 +9,7 @@ same Wi-Fi unless noted.
 
 ## Changelog
 
+- 2026-12-02 — Face switch verified on the Lock Screen and in StandBy.
 - 2026-12-02 — Expanded island re-centred: face + status as one centred group;
   the countdown no longer pushes it left (timer width bounded). Verified on
   the device by the user.
@@ -41,20 +42,20 @@ same Wi-Fi unless noted.
   left block by the dots' height, the two centres line up within 1–2 pt in
   device screenshots.
 
-### Live Activity — 2026-12-01
+### Live Activity — 2026-12-01, 2026-12-02
 
 - Compact Dynamic Island: face on the left, "Waiting" on the right. ✅
-- Lock Screen strip, expanded island (long-press), StandBy: not checked yet.
-  On 2026-12-02 the strip was replaced by a card with a larger face that
-  switches the speaker on and off; same three still to check.
+- Expanded island: face and status centred as one group, in the normal and
+  "Stopping in…" states (the countdown first pushed the group left, until the
+  timer's width was bounded). ✅
+- Face switch on the Lock Screen card and in StandBy (after tapping the
+  bubble): turns the speaker off and on again. ✅
 
 ## Still to test
 
-- [ ] Lock Screen card, expanded island and StandBy (charge in landscape,
-      locked) presentations.
-- [ ] The face switch in each: off (activity stays, shows "Off"), on again
-      with the app suspended (audio restarts in the background), and from
-      StandBy after tapping it once.
+- [ ] Face switch in the expanded island.
+- [ ] Switching on after the app has been suspended for a while: audio
+      restarts in the background without opening the app.
 - [ ] M2 on the device: a call and an alarm interrupt and resume; another app
       taking the audio shows Resume; Bluetooth/headphones switch mid-stream.
 - [ ] Unplug grace: countdown on screen and in the island, stops after 2 min,
