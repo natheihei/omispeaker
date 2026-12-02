@@ -30,6 +30,8 @@ struct FaceGlyph: View {
     var face: Color
     /// Colour of the eyes; the background behind the face, so they read as cut-outs.
     var eyes: Color
+    /// Colour of the docked phone (the mouth).
+    var phone: Color = .white
     /// Heights of the six level bars, in icon units (used while playing).
     var barHeights: [CGFloat] = FaceGeometry.restingBars
 
@@ -39,7 +41,7 @@ struct FaceGlyph: View {
                 .fill(face)
             eyeShapes
             IconPath { $0.addRoundedRect(in: FaceGeometry.phone, cornerSize: CGSize(width: 5, height: 5)) }
-                .fill(.white)
+                .fill(phone)
             IconPath(lineWidth: 3) { $0.addRoundedRect(in: FaceGeometry.phone, cornerSize: CGSize(width: 5, height: 5)) }
                 .fill(face)
             mouthDetail

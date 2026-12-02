@@ -83,6 +83,16 @@ final class SpeakerController {
         }
     }
 
+    /// The Live Activity's switch. May run with the app woken in the background,
+    /// so it re-reads the charger first and waits until the activity shows the
+    /// result (the app may be suspended again right after).
+    func setEnabledFromActivity(_ enabled: Bool) async {
+        power.refresh()
+        setEnabled(enabled)
+        refresh()
+        await liveActivity.finishUpdates()
+    }
+
     func setMinimumDelay(ms: Double) {
         minimumDelayMs = ms
         UserDefaults.standard.set(ms, forKey: Self.minimumDelayKey)
@@ -271,10 +281,13 @@ final class SpeakerController {
         let addresses = NetworkInfo.addresses()
         if addresses != phoneAddresses { phoneAddresses = addresses }
 
-        // The Live Activity exists only while the speaker runs; it only sends
-        // an update when this state actually changes.
-        liveActivity.show(isRunning
-            ? SpeakerStatus.of(self).activityState(address: phoneAddresses.first?.ip)
+        // The Live Activity stays while the phone is docked (on a charger, or
+        // still playing in the grace period), switched on or off, so it can
+        // switch the speaker back on. It only sends an update when this state
+        // actually changes.
+        let docked = isRunning || isPluggedIn
+        liveActivity.show(docked
+            ? SpeakerStatus.of(self).activityState(enabled: isEnabled)
             : nil)
     }
 }

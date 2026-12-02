@@ -41,11 +41,22 @@ during the interruption. The receiver keeps running throughout.
 
 ## Live Activity
 
-Shows the status while running; ended when the speaker stops. iOS rules shape
-it:
+Shows the status, and works as the on/off switch, while the phone is
+**docked**: on a charger, or still playing in the unplug grace period. It
+stays up while switched off, so the speaker can be switched back on from it;
+it ends once the phone is undocked. iOS rules shape it:
 
 - **Can only be started in the foreground.** The manager starts one when the
-  app is active and running, and from then on updates it from the background.
+  app is active and docked, and from then on updates it from the background.
+- **The face is the switch** (`SetSpeakerEnabledIntent`), as on the main
+  screen. The intent runs in the app, which iOS wakes or launches in the
+  background. It's an `AudioPlaybackIntent` because only those may start
+  audio from the background. The app re-reads the charger first (it may have
+  missed a change while suspended) and waits for the activity update before
+  returning, since it may be suspended again right after switching off.
+- **A stale "Off" is accepted.** Switched off, the app is suspended and won't
+  see the phone being unplugged, so an "Off" activity can outlive the dock.
+  Tapping it then finds no charger, shows nothing playing and ends it.
 - **Ended by iOS after 8 hours** (or by the user). It comes back the next time
   the app is opened; nothing tries to work around this.
 - **Update only on change.** The 0.5 s status poll produces a state every
@@ -55,7 +66,12 @@ it:
   without updates.
 - **One activity.** One left from a previous launch is adopted; extras are
   ended.
-- **Kept slim by choice**: one line on the Lock Screen and in the expanded
-  island, face plus a short status in the compact island, the face alone in
-  minimal (which is also what StandBy shows). The Lock Screen presentation
-  can't be turned off, only made small.
+- **Face and status line only, centred as one group.** Detail text and
+  addresses are in the app, one tap away; a varying number of lines also
+  made the face jump between states, and a left-aligned row left the wide
+  expanded island lopsided. Off, the island's face uses solid darker colours,
+  since a see-through face turns muddy on black.
+- **Where the switch can be.** Buttons work only on the Lock Screen card
+  (which StandBy shows enlarged when tapped) and in the expanded island. The
+  compact island (face plus a short status) and minimal (the face alone,
+  also StandBy's default) only show the status.

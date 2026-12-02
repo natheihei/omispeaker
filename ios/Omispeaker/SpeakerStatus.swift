@@ -15,8 +15,8 @@ struct SpeakerStatus {
 
     var title: Text { StatusTitle.text(titleString, stopsAt: stopsAt) }
 
-    func activityState(address: String?) -> SpeakerActivityAttributes.ContentState {
-        .init(mood: mood, title: titleString, icon: icon, stopsAt: stopsAt, address: address)
+    func activityState(enabled: Bool) -> SpeakerActivityAttributes.ContentState {
+        .init(enabled: enabled, mood: mood, title: titleString, icon: icon, stopsAt: stopsAt)
     }
 
     @MainActor

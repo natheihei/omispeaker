@@ -5,15 +5,17 @@ import UIKit
 ///
 /// iOS only lets an app *start* a Live Activity while it's in the foreground,
 /// and ends any activity after 8 hours. So: start it when the app is open and
-/// running, update it from the background when the status changes, end it
-/// when the speaker stops. If it was ended by the system it comes back the
-/// next time the app is opened.
+/// docked, update it from the background when the status changes, end it when
+/// the phone is undocked. If it was ended by the system it comes back the next
+/// time the app is opened.
 @MainActor
 final class LiveActivityManager {
     typealias State = SpeakerActivityAttributes.ContentState
 
     private var activity: Activity<SpeakerActivityAttributes>?
     private var lastState: State?
+    /// The latest update or end, so callers can wait for it to reach the system.
+    private var pending: Task<Void, Never>?
 
     init() {
         // Adopt an activity left over from a previous launch; end any extras.
@@ -24,7 +26,12 @@ final class LiveActivityManager {
         }
     }
 
-    /// Shows `state`, or ends the activity when `state` is nil (not running).
+    /// Waits until the latest update or end has been handed to the system.
+    func finishUpdates() async {
+        await pending?.value
+    }
+
+    /// Shows `state`, or ends the activity when `state` is nil (not docked).
     func show(_ state: State?) {
         if let activity, activity.activityState == .ended || activity.activityState == .dismissed {
             self.activity = nil
@@ -35,7 +42,7 @@ final class LiveActivityManager {
             if let activity {
                 self.activity = nil
                 lastState = nil
-                Self.end(id: activity.id)
+                pending = Self.end(id: activity.id)
             }
             return
         }
@@ -43,7 +50,7 @@ final class LiveActivityManager {
         if let activity {
             guard state != lastState else { return }
             lastState = state
-            Self.update(id: activity.id, to: state)
+            pending = Self.update(id: activity.id, to: state)
         } else {
             guard UIApplication.shared.applicationState == .active,
                   ActivityAuthorizationInfo().areActivitiesEnabled else { return }
@@ -61,13 +68,15 @@ final class LiveActivityManager {
     // `Activity` isn't Sendable, so the background task looks it up by ID
     // rather than capturing the main-actor reference.
 
-    private nonisolated static func update(id: String, to state: State) {
+    @discardableResult
+    private nonisolated static func update(id: String, to state: State) -> Task<Void, Never> {
         Task {
             await lookUp(id)?.update(ActivityContent(state: state, staleDate: nil))
         }
     }
 
-    private nonisolated static func end(id: String) {
+    @discardableResult
+    private nonisolated static func end(id: String) -> Task<Void, Never> {
         Task {
             await lookUp(id)?.end(nil, dismissalPolicy: .immediate)
         }

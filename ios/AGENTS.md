@@ -10,7 +10,7 @@ The iPhone app that plays the PipeWire RTP stream. User-facing quickstart:
 |---|---|
 | `Omispeaker/` | App target: SwiftUI screens, `SpeakerController` (owns the pipeline), audio session, charger and network monitors, Live Activity manager |
 | `OmispeakerWidgets/` | Widget extension; contains only the Live Activity UI |
-| `Shared/` | Compiled into **both** targets: theme colours, the face drawing, the Live Activity attributes |
+| `Shared/` | Compiled into **both** targets: theme colours, the face drawing, the Live Activity attributes, the on/off intent |
 | `OmispeakerCore/` | Swift package with the platform-independent audio code (RTP parsing, jitter buffer, resampler, receiver, playback engine) and the Mac test listener `omispeaker-listen` |
 | `Config/` | Info.plists (background audio, Local Network text; widget extension point) |
 | `tools/make-app-icon.swift` | Renders the app icon PNGs |

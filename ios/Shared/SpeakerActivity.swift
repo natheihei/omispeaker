@@ -1,19 +1,19 @@
 import ActivityKit
 import SwiftUI
 
-/// The Live Activity shown while Omispeaker is running: Dynamic Island, Lock
-/// Screen strip and StandBy. Shared by the app (which starts and updates it)
-/// and the widget extension (which draws it).
+/// The Live Activity shown while the phone is docked: Dynamic Island, Lock
+/// Screen and StandBy. Shared by the app (which starts and updates it) and the
+/// widget extension (which draws it).
 struct SpeakerActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
+        /// The user's switch; tapping the face sets the opposite.
+        var enabled: Bool
         var mood: FaceMood
         var title: String
         /// SF Symbol shown when something needs attention.
         var icon: String?
         /// While unplugged: when playback stops. The title becomes a countdown.
         var stopsAt: Date?
-        /// The phone's main address (Wi-Fi first).
-        var address: String?
     }
 }
 

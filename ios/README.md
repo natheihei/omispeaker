@@ -26,9 +26,11 @@ Then send audio as in the [root README](../README.md#quickstart).
   and open the app to restart it.
 - Calls, alarms and Siri pause it; it resumes when they end. If another app
   takes over the audio, a Resume button appears.
-- While running, the status is in the Dynamic Island, on the Lock Screen and
-  in StandBy. iOS ends Live Activities after 8 hours; opening the app brings
-  it back.
+- While the phone is on a charger, the status is in the Dynamic Island, on
+  the Lock Screen and in StandBy. Tap the face there (Lock Screen, long-press
+  on the island, or StandBy after tapping it once) to switch the speaker on or
+  off without opening the app. iOS ends Live Activities after 8 hours;
+  opening the app brings it back.
 - The gear opens Settings: minimum buffer, addresses and port, stream format,
   buffer and loss counters.
 

@@ -11,9 +11,9 @@ final class PowerMonitor {
         observer = NotificationCenter.default.addObserver(
             forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.report() }
+            MainActor.assumeIsolated { self?.refresh() }
         }
-        report()
+        refresh()
     }
 
     var isPluggedIn: Bool {
@@ -34,7 +34,9 @@ final class PowerMonitor {
         }
     }
 
-    private func report() {
+    /// Reports the current state now; use after being woken in the background,
+    /// when a charger change may have been missed while suspended.
+    func refresh() {
         onChange?(isPluggedIn)
     }
 }
