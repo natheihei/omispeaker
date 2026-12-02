@@ -12,7 +12,7 @@ The iPhone app that plays the PipeWire RTP stream. User-facing quickstart:
 | `OmispeakerWidgets/` | Widget extension; contains only the Live Activity UI |
 | `Shared/` | Compiled into **both** targets: theme colours, the face drawing, the Live Activity attributes, the on/off intent |
 | `OmispeakerCore/` | Swift package with the platform-independent audio code (RTP parsing, jitter buffer, resampler, receiver, playback engine) and the Mac test listener `omispeaker-listen` |
-| `Config/` | Info.plists (background audio, Local Network text; widget extension point) |
+| `Config/` | Info.plists (background audio, Local Network and microphone texts; widget extension point) and `Signing.xcconfig` (team and bundle ID prefix, overridden by the gitignored `Signing.local.xcconfig`) |
 | `tools/make-app-icon.swift` | Renders the app icon PNGs |
 | `docs/architecture/` | Design decisions and invariants |
 | `docs/logs/` | What was verified on a real device, and when |
@@ -31,7 +31,7 @@ xcodebuild -project Omispeaker.xcodeproj -scheme Omispeaker -configuration Debug
 
 # Install, launch, screenshot
 xcrun devicectl device install app --device <udid> /tmp/omi-dd/Build/Products/Debug-iphoneos/Omispeaker.app
-xcrun devicectl device process launch --device <udid> --terminate-existing run.yueyao.omispeaker
+xcrun devicectl device process launch --device <udid> --terminate-existing <bundle-prefix>.omispeaker
 xcrun devicectl device capture screenshot --device <udid> --destination /tmp/shot.png
 
 # Re-render the app icon (light, dark, tinted)
@@ -43,6 +43,8 @@ No simulator runtime is assumed; verify UI on the device with screenshots.
 ## Rules
 
 - Swift 6 language mode with strict concurrency; iOS 17 minimum.
+- Never put a Team ID or personal bundle ID in `project.pbxproj`; signing
+  comes from `Config/Signing.xcconfig` and the local override.
 - The Xcode project uses folder-synchronised groups: a new `.swift` file in
   `Omispeaker/`, `OmispeakerWidgets/` or `Shared/` is picked up without
   editing `project.pbxproj`. New targets or folders do need pbxproj edits.

@@ -1,0 +1,8 @@
+// Copy to Signing.local.xcconfig (gitignored) and fill in.
+
+// Your Team ID: developer.apple.com → Account → Membership details.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Reverse-DNS prefix you own; the app becomes <prefix>.omispeaker and the
+// widget extension <prefix>.omispeaker.widgets.
+OMISPEAKER_BUNDLE_PREFIX = com.yourname

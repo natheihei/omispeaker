@@ -1,0 +1,10 @@
+// Code signing for building on your own iPhone.
+//
+// Copy Signing.local.xcconfig.example to Signing.local.xcconfig (gitignored)
+// and fill in your Apple developer Team ID and a bundle ID prefix you own.
+// Without it Xcode asks for a team, and the app is com.example.omispeaker.
+
+DEVELOPMENT_TEAM =
+OMISPEAKER_BUNDLE_PREFIX = com.example
+
+#include? "Signing.local.xcconfig"

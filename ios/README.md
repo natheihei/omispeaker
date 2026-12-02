@@ -7,11 +7,11 @@ shows its status in a Live Activity.
 
 ## Run on the iPhone
 
-1. Open `ios/Omispeaker.xcodeproj` in Xcode.
-2. **Signing & Capabilities** for both targets (Omispeaker and
-   OmispeakerWidgets): the project is set up for one developer team;
-   to build under another, pick your Team and bundle identifiers of your own
-   (the widget's must start with the app's).
+1. Copy `ios/Config/Signing.local.xcconfig.example` to
+   `ios/Config/Signing.local.xcconfig` (gitignored) and fill in your Apple
+   developer Team ID and a bundle ID prefix you own. Both targets pick them
+   up from there.
+2. Open `ios/Omispeaker.xcodeproj` in Xcode.
 3. Select your iPhone as the run destination and press Run.
 4. On first launch, allow **Local Network** access. Without it no audio arrives.
 5. Plug the phone into a charger. The app shows its address(es) and "Waiting

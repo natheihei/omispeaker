@@ -32,3 +32,7 @@ PipeWire config with the phone's fixed IP.
      tools/send-test-audio.sh <phone-ip>                # 440 Hz tone, until Ctrl-C
      tools/send-test-audio.sh <phone-ip> <audio-file>   # loops any file ffmpeg reads
      ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
