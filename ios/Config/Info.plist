@@ -6,6 +6,8 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Omispeaker never records. iOS asks because keeping audio on the iPhone speaker uses an audio mode that could record.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Omispeaker receives audio from your computer over the local network.</string>
 </dict>

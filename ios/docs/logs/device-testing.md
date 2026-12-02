@@ -9,6 +9,9 @@ same Wi-Fi unless noted.
 
 ## Changelog
 
+- 2026-12-02 — Speaker lock (on by default) installed: app starts with it, no
+  microphone prompt and no mic indicator. Routing with AirPods/Bluetooth not
+  checked yet.
 - 2026-12-02 — Face switch verified on the Lock Screen and in StandBy.
 - 2026-12-02 — Expanded island re-centred: face + status as one centred group;
   the countdown no longer pushes it left (timer width bounded). Verified on
@@ -53,6 +56,9 @@ same Wi-Fi unless noted.
 
 ## Still to test
 
+- [ ] Speaker lock: with AirPods or a Bluetooth speaker connected, audio
+      stays on the speaker (Settings → Output says "Speaker"); with the lock
+      off, it goes to them. Also wired headphones. Output still 48 kHz.
 - [ ] Face switch in the expanded island.
 - [ ] Switching on after the app has been suspended for a while: audio
       restarts in the background without opening the app.

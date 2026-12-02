@@ -21,9 +21,13 @@ final class SpeakerController {
     static let unplugGrace: TimeInterval = 120
     private static let minimumDelayKey = "minimumDelayMs"
     private static let enabledKey = "enabled"
+    private static let speakerLockedKey = "speakerLocked"
 
     /// The user's on/off switch. Off means nothing runs, even on a charger.
     private(set) var isEnabled: Bool
+    /// Always play through the iPhone's own speaker, even with Bluetooth,
+    /// AirPlay or headphones connected. On by default: the phone is the speaker.
+    private(set) var isSpeakerLocked: Bool
     private(set) var isPluggedIn = false
     private(set) var isRunning = false
     private(set) var interruption = Interruption.none
@@ -35,6 +39,7 @@ final class SpeakerController {
     private(set) var secondsSinceLastPacket: Double?
     private(set) var outputLatencyMs: Double = 0
     private(set) var outputSampleRate: Double = 0
+    private(set) var outputName: String?
     /// Every address the computer can send to (Wi-Fi first).
     private(set) var phoneAddresses: [NetworkInfo.Address] = []
     private(set) var minimumDelayMs: Double
@@ -53,6 +58,7 @@ final class SpeakerController {
 
     init() {
         isEnabled = UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true
+        isSpeakerLocked = UserDefaults.standard.object(forKey: Self.speakerLockedKey) as? Bool ?? true
         let stored = UserDefaults.standard.double(forKey: Self.minimumDelayKey)
         let minimumDelay = stored > 0 ? stored : 30
         let buffer = JitterBuffer()
@@ -91,6 +97,18 @@ final class SpeakerController {
         setEnabled(enabled)
         refresh()
         await liveActivity.finishUpdates()
+    }
+
+    /// Switches between the speaker-locked and normal audio session. While
+    /// playing this restarts the pipeline, a brief gap.
+    func setSpeakerLocked(_ locked: Bool) {
+        guard locked != isSpeakerLocked else { return }
+        isSpeakerLocked = locked
+        UserDefaults.standard.set(locked, forKey: Self.speakerLockedKey)
+        if isRunning {
+            stop()
+            start()
+        }
     }
 
     func setMinimumDelay(ms: Double) {
@@ -138,7 +156,7 @@ final class SpeakerController {
     private func start() {
         guard !isRunning else { return }
         do {
-            try AudioSession.activate()
+            try AudioSession.activate(speakerLocked: isSpeakerLocked)
             buffer.reset()
             try player.start()
 
@@ -175,7 +193,7 @@ final class SpeakerController {
     private func resumeAudio() {
         guard isRunning else { return }
         do {
-            try AudioSession.activate()
+            try AudioSession.activate(speakerLocked: isSpeakerLocked)
             buffer.reset()
             try player.start()
             interruption = .none
@@ -206,6 +224,16 @@ final class SpeakerController {
             forName: AVAudioSession.mediaServicesWereResetNotification, object: session, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.rebuildAfterMediaServicesReset() }
+        })
+
+        // A new route (headphones, Bluetooth) cancels the speaker override.
+        sessionObservers.append(center.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: session, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.isRunning, self.isSpeakerLocked else { return }
+                AudioSession.keepOnSpeaker()
+            }
         })
     }
 
@@ -278,6 +306,8 @@ final class SpeakerController {
         let session = AVAudioSession.sharedInstance()
         outputLatencyMs = isRunning ? AudioSession.outputLatency * 1000 : 0
         outputSampleRate = isRunning ? session.sampleRate : 0
+        let name = isRunning ? AudioSession.outputName : nil
+        if name != outputName { outputName = name }
         let addresses = NetworkInfo.addresses()
         if addresses != phoneAddresses { phoneAddresses = addresses }
 

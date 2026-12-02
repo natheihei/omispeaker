@@ -24,8 +24,26 @@ running = switched on AND (on a charger OR within 2 min of unplugging)
 - `UIBackgroundModes: audio` plus a running `AVAudioEngine` keeps the app
   alive. No idle timeout: silence is output while waiting, so the session
   stays active as long as it's running.
-- The session is `.playback`, not mixable, so it plays with the ringer off and
-  calls or other audio apps interrupt it cleanly instead of mixing.
+- The session isn't mixable, so it plays with the ringer off and calls or
+  other audio apps interrupt it cleanly instead of mixing.
+
+## Output route
+
+**Always use iPhone speaker** (Settings, on by default) keeps the sound on the
+phone when AirPods, a Bluetooth speaker or headphones connect: the phone is
+the speaker, and a car or earbuds silently taking the audio is the failure
+it prevents.
+
+- `.playback` can't choose a route, so the lock uses `.playAndRecord` without
+  the Bluetooth/AirPlay options and overrides the output to the speaker. Off,
+  the session is plain `.playback` and the output follows the system.
+- iOS drops the override on every route change, so it's re-applied on each
+  one.
+- **Nothing is recorded.** The engine never touches its input node. With
+  that, iOS hasn't asked for microphone access and shows no mic indicator;
+  the usage string is there in case it ever does.
+- Switching the setting while playing restarts the pipeline (a brief gap).
+- Settings → Stream → Output shows the current route's name.
 
 ## Interruptions and resets
 

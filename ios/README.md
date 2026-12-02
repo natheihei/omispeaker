@@ -31,8 +31,11 @@ Then send audio as in the [root README](../README.md#quickstart).
   on the island, or StandBy after tapping it once) to switch the speaker on or
   off without opening the app. iOS ends Live Activities after 8 hours;
   opening the app brings it back.
-- The gear opens Settings: minimum buffer, addresses and port, stream format,
-  buffer and loss counters.
+- Sound stays on the iPhone's speaker even if AirPods or a Bluetooth speaker
+  connect; turn off **Always use iPhone speaker** in Settings to let it follow
+  the system's output instead.
+- The gear opens Settings: speaker lock, minimum buffer, addresses and port,
+  stream details, buffer and loss counters.
 
 ## Develop without a phone
 

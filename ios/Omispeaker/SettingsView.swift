@@ -22,6 +22,17 @@ struct SettingsView: View {
             .themed(theme)
 
             Section {
+                Toggle(isOn: speakerLocked) {
+                    Text("Always use iPhone speaker")
+                        .foregroundStyle(theme.label)
+                }
+                .tint(theme.ink)
+            } footer: {
+                caption("Keeps the sound on this iPhone even when AirPods, a Bluetooth speaker or headphones connect. iOS may ask for microphone access for this; Omispeaker never records.", theme)
+            }
+            .themed(theme)
+
+            Section {
                 if controller.phoneAddresses.isEmpty {
                     row("Address", "Not on a network", theme)
                 }
@@ -70,6 +81,10 @@ struct SettingsView: View {
         .navigationTitle("Settings")
     }
 
+    private var speakerLocked: Binding<Bool> {
+        Binding(get: { controller.isSpeakerLocked }, set: { controller.setSpeakerLocked($0) })
+    }
+
     private var minimumDelay: Binding<Double> {
         Binding(get: { controller.minimumDelayMs }, set: { controller.setMinimumDelay(ms: $0) })
     }
@@ -80,7 +95,8 @@ struct SettingsView: View {
 
     private var outputDescription: String {
         guard controller.outputSampleRate > 0 else { return "–" }
-        return String(format: "%.1f kHz · %.0f ms latency", controller.outputSampleRate / 1000, controller.outputLatencyMs)
+        let format = String(format: "%.1f kHz · %.0f ms", controller.outputSampleRate / 1000, controller.outputLatencyMs)
+        return [controller.outputName, format].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var lastPacket: String {
