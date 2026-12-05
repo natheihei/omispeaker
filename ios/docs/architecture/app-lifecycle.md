@@ -57,6 +57,15 @@ it prevents.
 After any restart the buffer is reset: play fresh audio, not what queued up
 during the interruption. The receiver keeps running throughout.
 
+## Screen lock
+
+While the app is in front **and** the speaker is running (switched on and on
+a charger, or in the unplug grace period), the idle timer is off
+(`isIdleTimerDisabled`), so a docked phone keeps showing the face instead of
+locking. iOS has no "dim but don't lock" mode, so the screen doesn't dim
+either; the app doesn't lower the brightness itself. Switched off, stopped,
+or with the app out of the foreground, the phone dims and locks as usual.
+
 ## Live Activity
 
 Shows the status, and works as the on/off switch, while the phone is

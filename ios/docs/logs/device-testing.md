@@ -9,6 +9,9 @@ same Wi-Fi unless noted.
 
 ## Changelog
 
+- 2026-12-04 — Screen stays on while the speaker is on and the app is in
+  front (verified on a charger by the user). Switching off / leaving the app
+  letting it lock again not checked yet.
 - 2026-12-02 — Speaker lock (on by default) installed: app starts with it, no
   microphone prompt and no mic indicator. Routing with AirPods/Bluetooth not
   checked yet.
